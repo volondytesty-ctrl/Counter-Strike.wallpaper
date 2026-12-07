@@ -625,7 +625,7 @@ loadTop10();
   }
   let s = load(); apply(s);
   const modal = document.getElementById('settingsModal');
-  document.getElementById('settingsBtn').addEventListener('click', () => { modal.classList.add('show'); document.body.style.overflow='hidden'; });
+  const sBtn = document.getElementById('settingsBtn');rflow='hidden'; });
   function close(){ modal.classList.remove('show'); document.body.style.overflow=''; }
   document.getElementById('settingsClose').addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
