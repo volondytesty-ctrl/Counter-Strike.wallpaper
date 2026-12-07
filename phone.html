@@ -10,12 +10,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OBOI.TOP">
 <style>
-  :root { --bg-1:#0a0a0f; --bg-2:#14121f; --bg-3:#1a1a2e; --accent:#66c0f4; --accent-2:#a64bff; --card:#16202d; --card-hover:#1e2f42; --text:#c7d5e0; --text-dim:#8f98a0; --green:#6fbf4a; }
+  :root { --bg-1:#050a14; --bg-2:#0d1b2a; --bg-3:#1b263b; --accent:#66c0f4; --accent-2:#a64bff; --card:#16202d; --card-hover:#1e2f42; --text:#c7d5e0; --text-dim:#8f98a0; --green:#6fbf4a; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Segoe UI',Arial,sans-serif; background:linear-gradient(135deg,var(--bg-1),var(--bg-2),var(--bg-3)); background-attachment:fixed; color:var(--text); min-height:100vh; transition:background .4s, color .3s; }
   header { position:sticky; top:0; z-index:100; background:rgba(10,10,15,.88); backdrop-filter:blur(14px); border-bottom:1px solid rgba(102,192,244,.15); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-  .banner { height:50px; width:auto; border-radius:8px; display:block; transition:transform .3s; }
+  
+  /* Новый баннер */
+  .banner { height:65px; width:auto; max-width:280px; border-radius:8px; display:block; transition:transform .3s; object-fit:cover; }
   .banner:hover { transform:scale(1.04); }
+  
   .nav-tabs { display:flex; gap:6px; margin:0 auto; }
   .nav-tab { padding:9px 18px; border-radius:8px; background:transparent; border:1px solid transparent; color:var(--text-dim); font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; transition:.25s; }
   .nav-tab:hover { color:var(--text); background:rgba(102,192,244,.08); }
@@ -138,7 +141,7 @@
 
   @media (max-width:640px) {
     header { padding:10px 14px; gap:10px; }
-    .banner { height:38px; }
+    .banner { height:45px; }
     .nav-tabs { order:3; width:100%; justify-content:center; flex-wrap:wrap; }
     .search-box { order:4; max-width:100%; flex-basis:100%; }
     .auth-area { margin-left:auto; }
@@ -479,5 +482,14 @@ window.toggleLike = async (id) => {
 </script>
 
 <script src="newyear.js"></script>
+
+<!-- Кнопка Наверх -->
+<button id="scrollTopBtn" style="position:fixed; bottom:100px; right:24px; width:50px; height:50px; border-radius:50%; background:var(--accent); color:#fff; border:none; font-size:24px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4); display:none; z-index:999; align-items:center; justify-content:center; transition:0.3s;" title="Наверх">⬆️</button>
+<script>
+  const stBtn = document.getElementById('scrollTopBtn');
+  window.addEventListener('scroll', () => { stBtn.style.display = window.scrollY > 300 ? 'flex' : 'none'; });
+  stBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+
 </body>
 </html>
