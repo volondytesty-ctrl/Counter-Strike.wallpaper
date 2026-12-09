@@ -9,15 +9,16 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OBOI.TOP">
-<!-- Подключаем библиотеку для ZIP -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-  :root { --bg-1:#0a0a0f; --bg-2:#14121f; --bg-3:#1a1a2e; --accent:#66c0f4; --accent-2:#a64bff; --card:#16202d; --card-hover:#1e2f42; --text:#c7d5e0; --text-dim:#8f98a0; --green:#6fbf4a; }
+  :root { --bg-1:#050a14; --bg-2:#0d1b2a; --bg-3:#1b263b; --accent:#66c0f4; --accent-2:#a64bff; --card:#16202d; --card-hover:#1e2f42; --text:#c7d5e0; --text-dim:#8f98a0; --green:#6fbf4a; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Segoe UI',Arial,sans-serif; background:linear-gradient(135deg,var(--bg-1),var(--bg-2),var(--bg-3)); background-attachment:fixed; color:var(--text); min-height:100vh; transition:background .4s, color .3s; }
   header { position:sticky; top:0; z-index:100; background:rgba(10,10,15,.88); backdrop-filter:blur(14px); border-bottom:1px solid rgba(102,192,244,.15); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-  .banner { height:50px; width:auto; border-radius:8px; display:block; transition:transform .3s; }
+  
+  .banner { height:65px; width:auto; max-width:280px; border-radius:8px; display:block; transition:transform .3s; object-fit:cover; }
   .banner:hover { transform:scale(1.04); }
+  
   .nav-tabs { display:flex; gap:6px; margin:0 auto; }
   .nav-tab { padding:9px 18px; border-radius:8px; background:transparent; border:1px solid transparent; color:var(--text-dim); font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; transition:.25s; }
   .nav-tab:hover { color:var(--text); background:rgba(102,192,244,.08); }
@@ -96,7 +97,6 @@
   .auth-divider::before, .auth-divider::after { content:''; position:absolute; top:50%; width:40%; height:1px; background:rgba(255,255,255,.1); }
   .auth-divider::before { left:0; } .auth-divider::after { right:0; }
 
-  /* Светлая тема */
   body.light { --bg-1:#f5f5f7; --bg-2:#ebebef; --bg-3:#e0e0e5; --card:#ffffff; --card-hover:#f0f4f8; --text:#1a1a2e; --text-dim:#6a6a7a; }
   body.light header { background:rgba(245,245,247,.9); border-bottom-color:rgba(102,192,244,.3); }
   body.light .nav-tab { color:#6a6a7a; }
@@ -107,12 +107,10 @@
   body.light .modal-title { color:#1a1a2e; }
   body.light footer { color:#6a6a7a; }
 
-  /* Акценты */
   body.accent-purple { --accent:#a64bff; --accent-2:#ff4bd4; }
   body.accent-green { --accent:#4cd964; --accent-2:#a8e063; }
   body.accent-orange { --accent:#ff9500; --accent-2:#ff5e3a; }
 
-  /* Настройки */
   .settings-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.8); backdrop-filter:blur(6px); z-index:1100; align-items:center; justify-content:center; padding:20px; }
   .settings-bg.show { display:flex; }
   .settings-box { background:var(--card); border-radius:16px; max-width:480px; width:100%; max-height:90vh; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 1px rgba(102,192,244,.2); display:flex; flex-direction:column; animation:modalUp .35s cubic-bezier(.2,.8,.2,1); }
@@ -134,7 +132,7 @@
 
   @media (max-width:640px) {
     header { padding:10px 14px; gap:10px; }
-    .banner { height:38px; }
+    .banner { height:45px; }
     .nav-tabs { order:3; width:100%; justify-content:center; flex-wrap:wrap; }
     .auth-area { margin-left:auto; }
     .grid { grid-template-columns:1fr; gap:16px; }
@@ -184,7 +182,6 @@
 
 <footer>© <span id="year"></span> OBOI.TOP — Created by <b>Ash</b> & DeepSeek</footer>
 
-<!-- Модалка авторизации -->
 <div class="modal-bg" id="authModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -214,7 +211,6 @@
   </div>
 </div>
 
-<!-- Модалка настроек -->
 <div class="settings-bg" id="settingsModal">
   <div class="settings-box">
     <div class="modal-header">
@@ -247,6 +243,22 @@
           <button class="setting-opt" data-value="large">Большие</button>
         </div>
       </div>
+      <div class="setting-item">
+        <div class="setting-label">🖼️ Фон сайта</div>
+        <div class="setting-options" data-setting="bgTheme" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button class="setting-opt" data-value="default" style="flex:1 0 100%; margin-bottom:5px;">Стандарт (Градиент)</button>
+          <button class="setting-opt bg-preview" data-value="bg1(1).jpg" style="background-image:url('backgrounds/bg1(1).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(2).jpg" style="background-image:url('backgrounds/bg1(2).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(3).jpg" style="background-image:url('backgrounds/bg1(3).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(4).jpg" style="background-image:url('backgrounds/bg1(4).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(5).jpg" style="background-image:url('backgrounds/bg1(5).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(6).jpg" style="background-image:url('backgrounds/bg1(6).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(7).jpg" style="background-image:url('backgrounds/bg1(7).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(8).jpg" style="background-image:url('backgrounds/bg1(8).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(9).jpg" style="background-image:url('backgrounds/bg1(9).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(10).jpg" style="background-image:url('backgrounds/bg1(10).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -266,7 +278,6 @@ const zipBtn = document.getElementById('zipDownloadBtn');
 
 const allWallpapers = [];
 
-// 1. Загружаем CS
 const csCategories = [
   { name:"Разные карты", folder:"Разные карты", files:[1,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107]},
   { name:"Зимушка", folder:"Зимушка", range:[1,19] },
@@ -287,7 +298,6 @@ csCategories.forEach(cat => {
   });
 });
 
-// 2. Загружаем Windows
 const winCategories = [
   { name:"Windows 11", folder:"Windows 11", count: 18 },
   { name:"Windows 10", folder:"Windows 10", count: 6 },
@@ -305,7 +315,6 @@ winCategories.forEach(cat => {
   }
 });
 
-// 3. Загружаем Телефон
 for (let i = 1; i <= 84; i++) {
   allWallpapers.push({
     id: "Телефон_" + i,
@@ -316,7 +325,6 @@ for (let i = 1; i <= 84; i++) {
   });
 }
 
-// 4. Загружаем Планшет
 for (let i = 1; i <= 22; i++) {
   allWallpapers.push({
     id: "Планшет_" + i,
@@ -367,7 +375,6 @@ function renderLikes() {
   empty.classList.remove('show');
   likedWallpapers.forEach(w => grid.appendChild(createCard(w)));
   
-  // Обновляем текст кнопки ZIP
   zipBtn.textContent = `📦 Скачать всё избранное (${likedWallpapers.length})`;
 }
 
@@ -378,7 +385,6 @@ window.removeLike = async (id) => {
   renderLikes();
 };
 
-// --- ЛОГИКА ZIP ---
 zipBtn.onclick = async () => {
   if (!currentUser) return;
   const likedWallpapers = allWallpapers.filter(w => userLikes[w.id] === true);
@@ -389,19 +395,16 @@ zipBtn.onclick = async () => {
 
   const zip = new JSZip();
   
-  // Загружаем каждую картинку в архив
   for (let i = 0; i < likedWallpapers.length; i++) {
     const w = likedWallpapers[i];
     try {
       const response = await fetch(w.img);
       const blob = await response.blob();
-      // Определяем расширение
       const ext = w.img.split('.').pop();
       zip.file(w.title + "." + ext, blob);
     } catch (e) {
       console.warn('Не удалось скачать: ' + w.title);
     }
-    // Обновляем прогресс
     zipBtn.textContent = `⏳ ${i + 1} / ${likedWallpapers.length}`;
   }
 
@@ -424,7 +427,6 @@ zipBtn.onclick = async () => {
   }
 };
 
-// --- АВТОРИЗАЦИЯ ---
 const authModal = document.getElementById('authModal');
 const authTitle = document.getElementById('authTitle');
 const authEmail = document.getElementById('authEmail');
@@ -437,7 +439,8 @@ const loginBtn = document.getElementById('loginBtn');
 const authArea = document.getElementById('authArea');
 let isRegisterMode = false;
 
-document.getElementById('authClose').onclick = () => authModal.classList.remove('show');
+const aClose = document.getElementById('authClose');
+if(aClose) aClose.onclick = () => authModal.classList.remove('show');
 authModal.onclick = (e) => { if (e.target === authModal) authModal.classList.remove('show'); };
 loginBtn.onclick = () => { authModal.classList.add('show'); isRegisterMode = false; updateAuthUI(); };
 authToggle.onclick = () => { isRegisterMode = !isRegisterMode; updateAuthUI(); };
@@ -456,11 +459,13 @@ function initAuth() {
     if (user) {
       userLikes = await window.getUserLikes(user.uid) || {};
       authArea.innerHTML = `<button class="auth-btn logout" id="logoutBtn">Выйти</button>`;
-      document.getElementById('logoutBtn').onclick = () => window.logoutUser();
+      const lBtn = document.getElementById('logoutBtn');
+      if(lBtn) lBtn.onclick = () => window.logoutUser();
     } else {
       userLikes = {};
       authArea.innerHTML = `<button class="auth-btn" id="loginBtn">Войти</button>`;
-      document.getElementById('loginBtn').onclick = () => authModal.classList.add('show');
+      const lBtn = document.getElementById('loginBtn');
+      if(lBtn) lBtn.onclick = () => authModal.classList.add('show');
     }
     renderLikes();
   });
@@ -482,9 +487,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
 </script>
 
 <script>
-/* ===== НАСТРОЙКИ ===== */
 (function() {
-  const DEFAULTS = { theme:'system', accent:'blue', size:'medium' };
+  const DEFAULTS = { theme:'system', accent:'blue', size:'medium', bgTheme:'default' };
   const KEY = 'oboi_settings';
   function load() { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)||'{}') }; } catch(e){ return {...DEFAULTS}; } }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
@@ -498,15 +502,40 @@ document.getElementById('year').textContent = new Date().getFullYear();
     if (s.accent !== 'blue') b.classList.add('accent-' + s.accent);
     b.classList.remove('size-small','size-medium','size-large');
     if (s.size !== 'medium') b.classList.add('size-' + s.size);
+
+    if (s.bgTheme === 'default') {
+      document.body.style.backgroundImage = 'linear-gradient(135deg,var(--bg-1),var(--bg-2),var(--bg-3))';
+      document.body.style.backgroundSize = '';
+      document.body.style.backgroundPosition = '';
+    } else {
+      document.body.style.backgroundImage = `url('backgrounds/${s.bgTheme}')`;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    }
+
+    document.querySelectorAll('.bg-preview').forEach(btn => {
+      if (btn.dataset.value === s.bgTheme) {
+        btn.style.borderColor = 'var(--accent)';
+        btn.style.boxShadow = '0 0 10px var(--accent)';
+      } else {
+        btn.style.borderColor = 'transparent';
+        btn.style.boxShadow = 'none';
+      }
+    });
+
     document.querySelectorAll('.setting-options').forEach(g => {
+      if(g.dataset.setting === 'bgTheme') return; 
       g.querySelectorAll('.setting-opt').forEach(btn => btn.classList.toggle('active', btn.dataset.value === s[g.dataset.setting]));
     });
   }
   let s = load(); apply(s);
   const modal = document.getElementById('settingsModal');
-  document.getElementById('settingsBtn').addEventListener('click', () => { modal.classList.add('show'); document.body.style.overflow='hidden'; });
+  const sBtn = document.getElementById('settingsBtn');
+  if (sBtn) sBtn.addEventListener('click', () => { modal.classList.add('show'); document.body.style.overflow='hidden'; });
   function close(){ modal.classList.remove('show'); document.body.style.overflow=''; }
-  document.getElementById('settingsClose').addEventListener('click', close);
+  const sClose = document.getElementById('settingsClose');
+  if (sClose) sClose.addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   document.querySelectorAll('.setting-options').forEach(g => {
@@ -518,6 +547,24 @@ document.getElementById('year').textContent = new Date().getFullYear();
 })();
 </script>
 
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('[PWA] SW зарегистрирован:', reg.scope))
+        .catch(err => console.warn('[PWA] Ошибка SW:', err));
+    });
+  }
+</script>
+
 <script src="newyear.js"></script>
+
+<button id="scrollTopBtn" style="position:fixed; bottom:100px; right:24px; width:50px; height:50px; border-radius:50%; background:var(--accent); color:#fff; border:none; font-size:24px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4); display:none; z-index:999; align-items:center; justify-content:center; transition:0.3s;" title="Наверх">⬆️</button>
+<script>
+  const stBtn = document.getElementById('scrollTopBtn');
+  window.addEventListener('scroll', () => { stBtn.style.display = window.scrollY > 300 ? 'flex' : 'none'; });
+  stBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+
 </body>
 </html>

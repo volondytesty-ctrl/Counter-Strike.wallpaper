@@ -185,7 +185,6 @@
 </nav>
 
 <main class="container">
-  <!-- Топ-10 -->
   <div id="top10Section" style="display:none; margin-bottom:40px;">
     <h2 style="text-align:center; font-size:24px; font-weight:800; margin-bottom:20px; color:#fff;">👑 Топ-10 Популярное</h2>
     <div class="grid" id="top10Grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));"></div>
@@ -303,6 +302,22 @@
           <button class="setting-opt" data-value="small">Маленькие</button>
           <button class="setting-opt" data-value="medium">Средние</button>
           <button class="setting-opt" data-value="large">Большие</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <div class="setting-label">🖼️ Фон сайта</div>
+        <div class="setting-options" data-setting="bgTheme" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button class="setting-opt" data-value="default" style="flex:1 0 100%; margin-bottom:5px;">Стандарт (Градиент)</button>
+          <button class="setting-opt bg-preview" data-value="bg1(1).jpg" style="background-image:url('backgrounds/bg1(1).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(2).jpg" style="background-image:url('backgrounds/bg1(2).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(3).jpg" style="background-image:url('backgrounds/bg1(3).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(4).jpg" style="background-image:url('backgrounds/bg1(4).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(5).jpg" style="background-image:url('backgrounds/bg1(5).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(6).jpg" style="background-image:url('backgrounds/bg1(6).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(7).jpg" style="background-image:url('backgrounds/bg1(7).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(8).jpg" style="background-image:url('backgrounds/bg1(8).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(9).jpg" style="background-image:url('backgrounds/bg1(9).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
+          <button class="setting-opt bg-preview" data-value="bg1(10).jpg" style="background-image:url('backgrounds/bg1(10).jpg'); width:50px; height:35px; padding:0; border-radius:4px; border:2px solid transparent; background-size:cover; background-position:center;"></button>
         </div>
       </div>
     </div>
@@ -462,7 +477,8 @@ const loginBtn = document.getElementById('loginBtn');
 const authArea = document.getElementById('authArea');
 let isRegisterMode = false;
 
-document.getElementById('authClose').onclick = () => authModal.classList.remove('show');
+const aClose = document.getElementById('authClose');
+if (aClose) aClose.onclick = () => authModal.classList.remove('show');
 authModal.onclick = (e) => { if (e.target === authModal) authModal.classList.remove('show'); };
 loginBtn.onclick = () => { authModal.classList.add('show'); isRegisterMode = false; updateAuthUI(); };
 authToggle.onclick = () => { isRegisterMode = !isRegisterMode; updateAuthUI(); };
@@ -481,11 +497,13 @@ function initAuth() {
     if (user) {
       userLikes = await window.getUserLikes(user.uid) || {};
       authArea.innerHTML = `<button class="auth-btn logout" id="logoutBtn">Выйти</button>`;
-      document.getElementById('logoutBtn').onclick = () => window.logoutUser();
+      const lBtn = document.getElementById('logoutBtn');
+      if(lBtn) lBtn.onclick = () => window.logoutUser();
     } else {
       userLikes = {};
       authArea.innerHTML = `<button class="auth-btn" id="loginBtn">Войти</button>`;
-      document.getElementById('loginBtn').onclick = () => authModal.classList.add('show');
+      const lBtn = document.getElementById('loginBtn');
+      if(lBtn) lBtn.onclick = () => authModal.classList.add('show');
     }
     applyFilters(); applyWinFilters(); renderMinecraft(mcWallpapers);
   });
@@ -603,9 +621,8 @@ loadTop10();
 </script>
 
 <script>
-/* ===== НАСТРОЙКИ ===== */
 (function() {
-  const DEFAULTS = { theme:'system', accent:'blue', size:'medium' };
+  const DEFAULTS = { theme:'system', accent:'blue', size:'medium', bgTheme:'default' };
   const KEY = 'oboi_settings';
   function load() { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)||'{}') }; } catch(e){ return {...DEFAULTS}; } }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
@@ -619,15 +636,40 @@ loadTop10();
     if (s.accent !== 'blue') b.classList.add('accent-' + s.accent);
     b.classList.remove('size-small','size-medium','size-large');
     if (s.size !== 'medium') b.classList.add('size-' + s.size);
+
+    if (s.bgTheme === 'default') {
+      document.body.style.backgroundImage = 'linear-gradient(135deg,var(--bg-1),var(--bg-2),var(--bg-3))';
+      document.body.style.backgroundSize = '';
+      document.body.style.backgroundPosition = '';
+    } else {
+      document.body.style.backgroundImage = `url('backgrounds/${s.bgTheme}')`;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    }
+
+    document.querySelectorAll('.bg-preview').forEach(btn => {
+      if (btn.dataset.value === s.bgTheme) {
+        btn.style.borderColor = 'var(--accent)';
+        btn.style.boxShadow = '0 0 10px var(--accent)';
+      } else {
+        btn.style.borderColor = 'transparent';
+        btn.style.boxShadow = 'none';
+      }
+    });
+
     document.querySelectorAll('.setting-options').forEach(g => {
+      if(g.dataset.setting === 'bgTheme') return; 
       g.querySelectorAll('.setting-opt').forEach(btn => btn.classList.toggle('active', btn.dataset.value === s[g.dataset.setting]));
     });
   }
   let s = load(); apply(s);
   const modal = document.getElementById('settingsModal');
-  const sBtn = document.getElementById('settingsBtn');rflow='hidden'; });
+  const sBtn = document.getElementById('settingsBtn');
+  if (sBtn) sBtn.addEventListener('click', () => { modal.classList.add('show'); document.body.style.overflow='hidden'; });
   function close(){ modal.classList.remove('show'); document.body.style.overflow=''; }
-  document.getElementById('settingsClose').addEventListener('click', close);
+  const sClose = document.getElementById('settingsClose');
+  if (sClose) sClose.addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   document.querySelectorAll('.setting-options').forEach(g => {
@@ -651,7 +693,6 @@ loadTop10();
 
 <script src="newyear.js"></script>
 
-<!-- Кнопка Наверх -->
 <button id="scrollTopBtn" style="position:fixed; bottom:100px; right:24px; width:50px; height:50px; border-radius:50%; background:var(--accent); color:#fff; border:none; font-size:24px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4); display:none; z-index:999; align-items:center; justify-content:center; transition:0.3s;" title="Наверх">⬆️</button>
 <script>
   const stBtn = document.getElementById('scrollTopBtn');
