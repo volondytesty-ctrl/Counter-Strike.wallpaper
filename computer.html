@@ -488,11 +488,13 @@ function initAuth() {
   if (!window.checkAuth) { setTimeout(initAuth, 100); return; }
   window.checkAuth(async (user) => {
     currentUser = user;
+    window.currentUser = user; // <--- ДОБАВЛЕНО
     if (user) {
       userLikes = await window.getUserLikes(user.uid) || {};
       authArea.innerHTML = `<button class="auth-btn logout" id="logoutBtn">Выйти</button>`;
       const lBtn = document.getElementById('logoutBtn');
       if(lBtn) lBtn.onclick = () => window.logoutUser();
+      window.dispatchEvent(new CustomEvent('user-logged-in', { detail: user })); // <--- ДОБАВЛЕНО
     } else {
       userLikes = {};
       authArea.innerHTML = `<button class="auth-btn" id="loginBtn">Войти</button>`;
@@ -615,7 +617,6 @@ loadTop10();
 </script>
 
 <script>
-/* ===== НАСТРОЙКИ ===== */
 (function() {
   const DEFAULTS = { theme:'dark', accent:'#66c0f4', size:'medium', bgTheme:'default' };
   const KEY = 'oboi_settings';
@@ -628,7 +629,12 @@ loadTop10();
     } catch(e){ return {...DEFAULTS}; } 
   }
   
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
+  function save(s) { 
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} 
+    if (window.currentUser && window.saveSettings) {
+      window.saveSettings(window.currentUser.uid, s);
+    }
+  }
   
   function apply(s) {
     const b = document.body;
@@ -685,6 +691,17 @@ loadTop10();
   
   let s = load(); apply(s);
   
+  window.addEventListener('user-logged-in', async (e) => {
+    if (window.loadSettings) {
+      const cloudSettings = await window.loadSettings(e.detail.uid);
+      if (cloudSettings) {
+        s = { ...s, ...cloudSettings };
+        save(s);
+        apply(s);
+      }
+    }
+  });
+
   const modal = document.getElementById('settingsModal');
   const sBtn = document.getElementById('settingsBtn');
   if (sBtn) sBtn.addEventListener('click', () => { modal.classList.add('show'); document.body.style.overflow='hidden'; });

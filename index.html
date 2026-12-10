@@ -252,7 +252,12 @@ document.getElementById('year').textContent = new Date().getFullYear();
     } catch(e){ return {...DEFAULTS}; } 
   }
   
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
+  function save(s) { 
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} 
+    if (window.currentUser && window.saveSettings) {
+      window.saveSettings(window.currentUser.uid, s);
+    }
+  }
   
   function apply(s) {
     const b = document.body;
@@ -309,6 +314,17 @@ document.getElementById('year').textContent = new Date().getFullYear();
   
   let s = load(); apply(s);
   
+  window.addEventListener('user-logged-in', async (e) => {
+    if (window.loadSettings) {
+      const cloudSettings = await window.loadSettings(e.detail.uid);
+      if (cloudSettings) {
+        s = { ...s, ...cloudSettings };
+        save(s);
+        apply(s);
+      }
+    }
+  });
+
   const modal = document.getElementById('settingsModal');
   const sBtn = document.getElementById('settingsBtn');
   if (sBtn) sBtn.addEventListener('click', () => { modal.classList.add('show'); document.body.style.overflow='hidden'; });
