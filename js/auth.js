@@ -2,33 +2,91 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const firebaseConfig = { /* твои ключи */ };
+const firebaseConfig = {
+  apiKey: "AIzaSyA6XluaAfSDMBYWu4n8DEApxxVClU8rZhQ",
+  authDomain: "oboi-top.firebaseapp.com",
+  databaseURL: "https://oboi-top-default-rtdb.firebaseio.com",
+  projectId: "oboi-top",
+  storageBucket: "oboi-top.firebasestorage.app",
+  messagingSenderId: "552402951555",
+  appId: "1:552402951555:web:daf010692a6bb18592eab6"
+};
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-window.registerUser = (e, p) => createUserWithEmailAndPassword(auth, e, p);
-window.loginUser = (e, p) => signInWithEmailAndPassword(auth, e, p);
+// Глобальные функции для доступа из HTML
+window.registerUser = (email, password) => createUserWithEmailAndPassword(auth, email, password);
+window.loginUser = (email, password) => signInWithEmailAndPassword(auth, email, password);
 window.logoutUser = () => signOut(auth);
-window.loginGoogle = () => signInWithPopup(auth, new GoogleAuthProvider());
-window.checkAuth = (cb) => onAuthStateChanged(auth, cb);
+window.loginGoogle = () => {
+  const provider = new GoogleAuthProvider();
+  return signInWithPopup(auth, provider);
+};
+window.checkAuth = (callback) => onAuthStateChanged(auth, callback);
 
-window.saveLike = async (uid, id, liked) => await set(ref(db, `likes/${uid}/${id}`), liked);
-window.getUserLikes = async (uid) => {
-  const snap = await get(child(ref(db), `likes/${uid}`));
-  return snap.exists() ? snap.val() : {};
+// --- ЛАЙКИ ---
+window.saveLike = async (userId, wallpaperId, isLiked) => {
+  const likeRef = ref(db, 'likes/' + userId + '/' + wallpaperId);
+  await set(likeRef, isLiked);
 };
-window.saveSettings = async (uid, settings) => await set(ref(db, `settings/${uid}`), settings);
-window.loadSettings = async (uid) => {
-  const snap = await get(child(ref(db), `settings/${uid}`));
-  return snap.exists() ? snap.val() : null;
+
+window.getUserLikes = async (userId) => {
+  const dbRef = ref(db);
+  const snapshot = await get(child(dbRef, 'likes/' + userId));
+  if (snapshot.exists()) {
+    return snapshot.val();
+  }
+  return {};
 };
-window.incrementDownload = async (id) => {
-  const dRef = ref(db, `downloads/${id}`);
-  const snap = await get(dRef);
-  await set(dRef, (snap.exists() ? snap.val() : 0) + 1);
+
+// --- СКАЧИВАНИЯ (Счетчики) ---
+window.incrementDownload = async (wallpaperId) => {
+  try {
+    const downloadRef = ref(db, 'downloads/' + wallpaperId);
+    const snapshot = await get(downloadRef);
+    const currentCount = snapshot.exists() ? snapshot.val() : 0;
+    await set(downloadRef, currentCount + 1);
+  } catch (e) {
+    console.error('Ошибка при обновлении счетчика:', e);
+  }
 };
+
 window.getAllDownloads = async () => {
-  const snap = await get(child(ref(db), 'downloads'));
-  return snap.exists() ? snap.val() : {};
+  try {
+    const dbRef = ref(db);
+    const snapshot = await get(child(dbRef, 'downloads'));
+    if (snapshot.exists()) {
+      return snapshot.val();
+    }
+    return {};
+  } catch (e) {
+    console.error('Ошибка при получении счетчиков:', e);
+    return {};
+  }
+};
+
+// --- СИНХРОНИЗАЦИЯ НАСТРОЕК ---
+window.saveSettings = async (userId, settings) => {
+  try {
+    const settingsRef = ref(db, 'settings/' + userId);
+    await set(settingsRef, settings);
+  } catch (e) {
+    console.error('Ошибка сохранения настроек:', e);
+  }
+};
+
+window.loadSettings = async (userId) => {
+  try {
+    const dbRef = ref(db);
+    const snapshot = await get(child(dbRef, 'settings/' + userId));
+    if (snapshot.exists()) {
+      return snapshot.val();
+    }
+    return null;
+  } catch (e) {
+    console.error('Ошибка загрузки настроек:', e);
+    return null;
+  }
 };
