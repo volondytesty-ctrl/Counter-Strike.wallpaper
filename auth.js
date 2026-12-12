@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
@@ -16,36 +16,36 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// Глобальные переменные для доступа из HTML
-window.firebaseAuth = auth;
-window.firebaseDB = db;
-window.firebaseFuncs = {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  GoogleAuthProvider,
-  signInWithPopup,
-  ref, set, get, child
-};
-
-// Делаем функции доступными глобально
+// Глобальные функции
 window.registerUser = (email, password) => createUserWithEmailAndPassword(auth, email, password);
 window.loginUser = (email, password) => signInWithEmailAndPassword(auth, email, password);
 window.logoutUser = () => signOut(auth);
+
+// ИСПРАВЛЕННЫЙ ВХОД ЧЕРЕЗ GOOGLE (Через редирект, а не всплывающее окно)
 window.loginGoogle = () => {
   const provider = new GoogleAuthProvider();
-  return signInWithPopup(auth, provider);
+  return signInWithRedirect(auth, provider);
 };
+
+// Обработка возврата после редиректа
+getRedirectResult(auth)
+  .then((result) => {
+    if (result?.user) {
+      console.log("Вход через Google успешен:", result.user.email);
+    }
+  })
+  .catch((error) => {
+    console.error("Ошибка при входе через Google:", error);
+  });
+
 window.checkAuth = (callback) => onAuthStateChanged(auth, callback);
 
-// Сохранение лайка в базу данных
+// --- ЛАЙКИ ---
 window.saveLike = async (userId, wallpaperId, isLiked) => {
   const likeRef = ref(db, 'likes/' + userId + '/' + wallpaperId);
   await set(likeRef, isLiked);
 };
 
-// Получение всех лайков пользователя
 window.getUserLikes = async (userId) => {
   const dbRef = ref(db);
   const snapshot = await get(child(dbRef, 'likes/' + userId));
@@ -54,7 +54,8 @@ window.getUserLikes = async (userId) => {
   }
   return {};
 };
-// Добавление скачивания (счетчик)
+
+// --- СКАЧИВАНИЯ (Счетчики) ---
 window.incrementDownload = async (wallpaperId) => {
   try {
     const downloadRef = ref(db, 'downloads/' + wallpaperId);
@@ -66,7 +67,6 @@ window.incrementDownload = async (wallpaperId) => {
   }
 };
 
-// Получение всех счетчиков
 window.getAllDownloads = async () => {
   try {
     const dbRef = ref(db);
@@ -78,5 +78,29 @@ window.getAllDownloads = async () => {
   } catch (e) {
     console.error('Ошибка при получении счетчиков:', e);
     return {};
+  }
+};
+
+// --- СИНХРОНИЗАЦИЯ НАСТРОЕК ---
+window.saveSettings = async (userId, settings) => {
+  try {
+    const settingsRef = ref(db, 'settings/' + userId);
+    await set(settingsRef, settings);
+  } catch (e) {
+    console.error('Ошибка сохранения настроек:', e);
+  }
+};
+
+window.loadSettings = async (userId) => {
+  try {
+    const dbRef = ref(db);
+    const snapshot = await get(child(dbRef, 'settings/' + userId));
+    if (snapshot.exists()) {
+      return snapshot.val();
+    }
+    return null;
+  } catch (e) {
+    console.error('Ошибка загрузки настроек:', e);
+    return null;
   }
 };
