@@ -1,10 +1,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA6XluaAfSDMBYWu4n8DEApxxVClU8rZhQ",
-  authDomain: "oboi-top.firebaseapp.com", // ВОЗВРАЩАЕМ СТАРЫЙ ДОМЕН
+  authDomain: "oboi-top.firebaseapp.com",
   databaseURL: "https://oboi-top-default-rtdb.firebaseio.com",
   projectId: "oboi-top",
   storageBucket: "oboi-top.firebasestorage.app",
@@ -16,15 +16,21 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// Глобальные функции
 window.registerUser = (email, password) => createUserWithEmailAndPassword(auth, email, password);
 window.loginUser = (email, password) => signInWithEmailAndPassword(auth, email, password);
 window.logoutUser = () => signOut(auth);
 
-// ВХОД ЧЕРЕЗ GOOGLE (Через всплывающее окно)
+// --- РУЧНОЙ ВХОД ЧЕРЕЗ GOOGLE (ЧЕРЕЗ НОВУЮ ВКЛАДКУ) ---
 window.loginGoogle = () => {
-  const provider = new GoogleAuthProvider();
-  return signInWithPopup(auth, provider);
+  // Формируем ссылку для входа Google
+  const clientId = "552402951555-rt9gu5mvo6ttckj6jea2rovsg32gs5.apps.googleusercontent.com"; // Твой Client ID из Google Cloud
+  const redirectUri = window.location.origin + "/__/auth/handler"; // Куда вернуть
+  const scope = "email profile";
+  
+  const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}`;
+  
+  // Открываем в новой вкладке
+  window.open(authUrl, "_blank");
 };
 
 window.checkAuth = (callback) => onAuthStateChanged(auth, callback);
@@ -34,14 +40,10 @@ window.saveLike = async (userId, wallpaperId, isLiked) => {
   const likeRef = ref(db, 'likes/' + userId + '/' + wallpaperId);
   await set(likeRef, isLiked);
 };
-
 window.getUserLikes = async (userId) => {
   const dbRef = ref(db);
   const snapshot = await get(child(dbRef, 'likes/' + userId));
-  if (snapshot.exists()) {
-    return snapshot.val();
-  }
-  return {};
+  return snapshot.exists() ? snapshot.val() : {};
 };
 
 // --- СКАЧИВАНИЯ ---
@@ -49,47 +51,23 @@ window.incrementDownload = async (wallpaperId) => {
   try {
     const downloadRef = ref(db, 'downloads/' + wallpaperId);
     const snapshot = await get(downloadRef);
-    const currentCount = snapshot.exists() ? snapshot.val() : 0;
-    await set(downloadRef, currentCount + 1);
-  } catch (e) {
-    console.error('Ошибка при обновлении счетчика:', e);
-  }
+    await set(downloadRef, (snapshot.exists() ? snapshot.val() : 0) + 1);
+  } catch (e) { console.error(e); }
 };
-
 window.getAllDownloads = async () => {
   try {
-    const dbRef = ref(db);
-    const snapshot = await get(child(dbRef, 'downloads'));
-    if (snapshot.exists()) {
-      return snapshot.val();
-    }
-    return {};
-  } catch (e) {
-    console.error('Ошибка при получении счетчиков:', e);
-    return {};
-  }
+    const snapshot = await get(child(ref(db), 'downloads'));
+    return snapshot.exists() ? snapshot.val() : {};
+  } catch (e) { return {}; }
 };
 
-// --- СИНХРОНИЗАЦИЯ НАСТРОЕК ---
+// --- НАСТРОЙКИ ---
 window.saveSettings = async (userId, settings) => {
-  try {
-    const settingsRef = ref(db, 'settings/' + userId);
-    await set(settingsRef, settings);
-  } catch (e) {
-    console.error('Ошибка сохранения настроек:', e);
-  }
+  try { await set(ref(db, 'settings/' + userId), settings); } catch (e) {}
 };
-
 window.loadSettings = async (userId) => {
   try {
-    const dbRef = ref(db);
-    const snapshot = await get(child(dbRef, 'settings/' + userId));
-    if (snapshot.exists()) {
-      return snapshot.val();
-    }
-    return null;
-  } catch (e) {
-    console.error('Ошибка загрузки настроек:', e);
-    return null;
-  }
+    const snapshot = await get(child(ref(db), 'settings/' + userId));
+    return snapshot.exists() ? snapshot.val() : null;
+  } catch (e) { return null; }
 };
