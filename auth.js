@@ -1,10 +1,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA6XluaAfSDMBYWu4n8DEApxxVClU8rZhQ",
-  authDomain: "volodytesty-ctrl.github.io", // <--- ВОТ ОНО, ИСПРАВЛЕНО
+  authDomain: "oboi-top.firebaseapp.com", // ВОЗВРАЩАЕМ СТАРЫЙ ДОМЕН
   databaseURL: "https://oboi-top-default-rtdb.firebaseio.com",
   projectId: "oboi-top",
   storageBucket: "oboi-top.firebasestorage.app",
@@ -21,22 +21,11 @@ window.registerUser = (email, password) => createUserWithEmailAndPassword(auth, 
 window.loginUser = (email, password) => signInWithEmailAndPassword(auth, email, password);
 window.logoutUser = () => signOut(auth);
 
-// ВХОД ЧЕРЕЗ GOOGLE (Через редирект)
+// ВХОД ЧЕРЕЗ GOOGLE (Через всплывающее окно)
 window.loginGoogle = () => {
   const provider = new GoogleAuthProvider();
-  return signInWithRedirect(auth, provider);
+  return signInWithPopup(auth, provider);
 };
-
-// Обработка возврата после редиректа
-getRedirectResult(auth)
-  .then((result) => {
-    if (result?.user) {
-      console.log("Вход через Google успешен:", result.user.email);
-    }
-  })
-  .catch((error) => {
-    console.error("Ошибка при входе через Google:", error);
-  });
 
 window.checkAuth = (callback) => onAuthStateChanged(auth, callback);
 
