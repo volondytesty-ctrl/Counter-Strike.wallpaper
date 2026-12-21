@@ -171,7 +171,7 @@
 <main class="container">
   <div class="page-title">
     <h1>📟 Обои для планшета</h1>
-    <p>22 вертикальных обоины для iPad и Android-планшетов. Скачивание в один клик.</p>
+    <p>22 обоины для планшета. Скачивание в один клик.</p>
   </div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty">😔 Ничего не найдено</div>
@@ -193,7 +193,7 @@
       <div class="dice-container" id="diceAnim" style="display:none;">
         <video id="diceVideo" class="dice-video" src="dice.mp4" muted playsinline></video>
       </div>
-      <img id="modalImg" src="" alt="" style="display:none; width:100%; height:auto; max-height:65vh; object-fit:contain;">
+      <img id="modalImg" src="" alt="" style="display:none; width:100%; height:auto; max-height:70vh; object-fit:contain;">
     </div>
     <div class="modal-footer" style="padding:16px 22px; display:flex; gap:10px; justify-content:center; border-top:1px solid rgba(102,192,244,.15);">
       <a class="modal-btn download" id="modalDownload" href="#" download style="background:linear-gradient(90deg,#4c9c3c,var(--green)); color:#fff; padding:12px 24px; border-radius:8px; font-weight:700; text-decoration:none;">⬇️ Скачать</a>
@@ -278,7 +278,7 @@ for (let i = 1; i <= TABLET_COUNT; i++) {
   const fileName = "1 (" + i + ").jpg";
   wallpapers.push({
     id: "Планшет_" + i,
-    title: "Обои " + i,
+    title: "Планшет " + i,
     img: "wallpaper/" + encodeURIComponent("Планшет") + "/" + encodeURIComponent(fileName),
     download: "wallpaper/" + encodeURIComponent("Планшет") + "/" + encodeURIComponent(fileName)
   });
